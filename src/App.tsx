@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -6,11 +6,35 @@ gsap.registerPlugin(ScrollTrigger)
 
 // Edit these
 const INSTA = 'https://www.instagram.com/weebonomics101/'
+const YOUTUBE = 'https://www.youtube.com/@weebonomics_101'
 const EMAIL = 'rajm48952@gmail.com'
 const PHONE = '+977 9761754285'
 
 const HERO_PIECE = 'code' // which /journey/<name>-1..3.webp plays in the hero
-const NAV: [href: string, label: string][] = [['#journey', 'Journey'], ['#craft', 'Craft'], ['#contact', 'Contact']]
+const NAV: [href: string, label: string][] = [['#journey', 'Journey'], ['#motion', 'Motion'], ['#craft', 'Craft'], ['#contact', 'Contact']]
+
+// [video file in /motion (with matching .jpg poster), title, length]
+const CLIPS: [file: string, title: string, length: string][] = [
+  ['quaso', 'Quaso', '0:21'],
+  ['apothecary-diaries', 'The Apothecary Diaries', '0:13'],
+]
+
+const icon = (d: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+)
+const Insta = () => icon(<><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".6" fill="currentColor" /></>)
+const YouTube = () => icon(<><rect x="2.5" y="5" width="19" height="14" rx="4" /><path d="m10 9 5 3-5 3z" fill="currentColor" /></>)
+const Mail = () => icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>)
+const Phone = () => icon(<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />)
+const SOCIALS: [href: string, label: string, Icon: () => React.ReactNode][] = [
+  [INSTA, 'Instagram', Insta],
+  [YOUTUBE, 'YouTube', YouTube],
+]
+const Socials = () => (
+  <div className="socials">
+    {SOCIALS.map(([h, l, I]) => <a key={l} href={h} target="_blank" rel="noreferrer" aria-label={l} title={l}><I /></a>)}
+  </div>
+)
 
 const STAGES = ['Sketch', 'Linework', 'Colour']
 const WORKS: [file: string, title: string, story: string][] = [
@@ -25,6 +49,12 @@ const CRAFT = ['Concept Art', 'Anatomy', 'Sketching', 'Character Design', '2D An
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
+  const lightbox = useRef<HTMLDialogElement>(null)
+  const [clip, setClip] = useState<number | null>(null)
+  const openClip = (i: number) => {
+    setClip(i)
+    lightbox.current?.showModal()
+  }
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia()
@@ -48,9 +78,6 @@ export default function App() {
 
       // hero art eases back as you scroll away
       gsap.to('.showcase', { yPercent: -12, scale: 0.94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
-        gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }),
-      )
     }, root)
 
     // horizontal gallery: desktop only, phones get native swipe rows
@@ -75,6 +102,14 @@ export default function App() {
       })
     }, root)
 
+    // created AFTER the pinned journey so their positions include its scroll length
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.reel li', { y: 40, opacity: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.reel', start: 'top 85%' } })
+      gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
+        gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }),
+      )
+    }, root)
+
     return () => mm.revert()
   }, [])
 
@@ -86,6 +121,7 @@ export default function App() {
           Weebonomics
         </a>
         <ul>{NAV.map(([h, l]) => <li key={h}><a href={h}>{l}</a></li>)}</ul>
+        <Socials />
         <a href="#contact" className="talk">Let's talk</a>
       </nav>
 
@@ -134,11 +170,51 @@ export default function App() {
 
           <div className="lead end">
             <h2><em>Fin.</em></h2>
-            <p>More on Instagram.</p>
+            <p>More on Instagram & YouTube.</p>
+            <Socials />
           </div>
         </div>
         <div className="progress" aria-hidden="true"><i /></div>
       </section>
+
+      <section className="motion" id="motion">
+        <div className="motion-head">
+          <span className="kicker reveal">In Motion</span>
+          <h2 className="reveal">And sometimes,<br /><em>it moves.</em></h2>
+          <p className="reveal">Short character loops animated in Toon Boom.</p>
+        </div>
+        <ul className="reel">
+          {CLIPS.map(([f, t, len], i) => (
+            <li key={f}>
+              <button type="button" onClick={() => openClip(i)} aria-label={`Play ${t}`}>
+                <span className="idx">0{i + 1}</span>
+                <img className="thumb" src={`/motion/${f}.jpg`} alt="" loading="lazy" />
+                <span className="ttl">{t}</span>
+                <span className="len">{len}</span>
+                <span className="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <dialog ref={lightbox} className="lightbox" onClose={() => setClip(null)}
+        onClick={(e) => e.target === lightbox.current && lightbox.current.close()}>
+        {clip !== null && (
+          <figure>
+            <video key={CLIPS[clip][0]} src={`/motion/${CLIPS[clip][0]}.mp4`} poster={`/motion/${CLIPS[clip][0]}.jpg`}
+              autoPlay loop playsInline controls />
+            <figcaption>
+              <span><b>0{clip + 1}</b> {CLIPS[clip][1]}</span>
+              <span className="lb-nav">
+                <button type="button" onClick={() => setClip((clip + CLIPS.length - 1) % CLIPS.length)} aria-label="Previous video">←</button>
+                <button type="button" onClick={() => setClip((clip + 1) % CLIPS.length)} aria-label="Next video">→</button>
+                <button type="button" onClick={() => lightbox.current?.close()} aria-label="Close">✕</button>
+              </span>
+            </figcaption>
+          </figure>
+        )}
+      </dialog>
 
       <section className="skills" id="craft">
         <span className="kicker reveal">Craft</span>
@@ -159,14 +235,16 @@ export default function App() {
         <h2 className="reveal">Let's make<br /><em>something together.</em></h2>
         <p className="reveal">Open for freelance illustration, concept art, character design & animation.</p>
         <dl className="reach reveal">
-          <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
-          <div><dt>Phone</dt><dd><a href={`tel:${PHONE.replace(/\s/g, '')}`}>{PHONE}</a></dd></div>
-          <div><dt>Instagram</dt><dd><a href={INSTA} target="_blank" rel="noreferrer">@weebonomics101 ↗</a></dd></div>
+          <div><dt><Mail /> Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+          <div><dt><Phone /> Phone</dt><dd><a href={`tel:${PHONE.replace(/\s/g, '')}`}>{PHONE}</a></dd></div>
+          <div><dt><Insta /> Instagram</dt><dd><a href={INSTA} target="_blank" rel="noreferrer">@weebonomics101 ↗</a></dd></div>
+          <div><dt><YouTube /> YouTube</dt><dd><a href={YOUTUBE} target="_blank" rel="noreferrer">@weebonomics_101 ↗</a></dd></div>
         </dl>
         <div className="ctas reveal">
           <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
           <a className="btn" href={`https://wa.me/${PHONE.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
         </div>
+        <Socials />
         <small>© 2026 Weebonomics · Fan art characters belong to their respective owners.</small>
       </footer>
     </div>
