@@ -74,7 +74,7 @@ export default function App() {
         .set([line, colour], { clipPath: hidden, opacity: 1 }).call(mark(0))
         .to(line, { clipPath: 'inset(0 0% 0 0)', duration: 0.8, ease: 'power2.inOut', delay: 0.4 }).call(mark(1))
         .to(colour, { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'power2.inOut', delay: 0.9 }).call(mark(2))
-        .to([line, colour], { opacity: 0, duration: 0.5, delay: 4 })
+        .to([line, colour], { opacity: 0, duration: 0.5, delay: 1.8 })
 
       // hero art eases back as you scroll away
       gsap.to('.showcase', { yPercent: -12, scale: 0.94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
