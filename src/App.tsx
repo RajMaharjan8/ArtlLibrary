@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, SplitText)
 
 // Edit these
 const INSTA = 'https://www.instagram.com/weebonomics101/'
@@ -11,7 +12,7 @@ const EMAIL = 'rajm48952@gmail.com'
 const PHONE = '+977 9761754285'
 
 const HERO_PIECE = 'code' // which /journey/<name>-1..3.webp plays in the hero
-const NAV: [href: string, label: string][] = [['#journey', 'Journey'], ['#motion', 'Motion'], ['#craft', 'Craft'], ['#contact', 'Contact']]
+const NAV: [href: string, label: string][] = [['#journey', 'Journey'], ['#motion', 'Motion'], ['#craft', 'Craft'], ['#faq', 'FAQ'], ['#contact', 'Contact']]
 
 // [video file in /motion (with matching .jpg poster), title, length]
 const CLIPS: [file: string, title: string, length: string][] = [
@@ -46,11 +47,20 @@ const WORKS: [file: string, title: string, story: string][] = [
 ]
 const SOFTWARE = ['Photoshop', 'FireAlpaca', 'Illustrator', 'Toon Boom']
 const CRAFT = ['Concept Art', 'Anatomy', 'Sketching', 'Character Design', '2D Animation']
+const FAQS: [q: string, a: string][] = [
+  ['What kind of work do you do?', 'Illustration, character design, concept art and 2D animation, mostly in a playful, expressive cartoon style.'],
+  ['What does your process look like?', 'Every piece goes sketch, linework, then colour, as shown in the Journey section. Feedback is gathered at the sketch stage, so changes happen early and cheaply.'],
+  ['How long does a piece take?', 'Most illustrations are finished in under a week, from first sketch to final colour.'],
+  ['Which software do you use?', 'Photoshop, FireAlpaca and Illustrator for illustration, and Toon Boom for 2D animation.'],
+  ['Are you available for work?', 'Yes. I am open to freelance projects in illustration, concept art, character design and animation.'],
+  ['Where can I see more of your work?', 'New pieces go up on Instagram and animations on YouTube. For anything else, email or WhatsApp works best.'],
+]
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
   const lightbox = useRef<HTMLDialogElement>(null)
   const [clip, setClip] = useState<number | null>(null)
+  const [faq, setFaq] = useState<number | null>(null)
   const openClip = (i: number) => {
     setClip(i)
     lightbox.current?.showModal()
@@ -108,6 +118,18 @@ export default function App() {
       gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
         gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }),
       )
+
+      // faq, after builderstable.net: masked line reveals, dividers draw in, rows rise
+      gsap.utils.toArray<HTMLElement>('.faq [data-lines]').forEach((el) =>
+        SplitText.create(el, {
+          type: 'lines', mask: 'lines', autoSplit: true, // re-splits on font load / resize
+          onSplit: (s) => gsap.from(s.lines, { yPercent: 100, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 90%' } }),
+        }),
+      )
+      gsap.utils.toArray<HTMLElement>('.faq .rule').forEach((el, i) =>
+        gsap.from(el, { scaleX: 0, duration: 1.2, ease: 'expo.inOut', delay: i ? 0.15 : 0, scrollTrigger: { trigger: el, start: 'top 92%' } }),
+      )
+      gsap.from('.faq-list button', { y: 32, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.faq-list', start: 'top 85%' } })
     }, root)
 
     return () => mm.revert()
@@ -229,6 +251,28 @@ export default function App() {
             <ul>{CRAFT.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
         </div>
+      </section>
+
+      <section className="faq" id="faq">
+        <div className="faq-bar">
+          <span data-lines>FAQs</span><span data-lines>Questions, answered</span><span data-lines>2026</span>
+          <i className="rule" />
+        </div>
+        <div className="faq-head">
+          <h2><span data-lines>Get answers to</span><em data-lines>your questions</em></h2>
+          <p data-lines>Everything you might want to know before we work together. Still unsure? Just ask.</p>
+        </div>
+        <ul className="faq-list">
+          {FAQS.map(([q, a], i) => (
+            <li key={q} className={faq === i ? 'open' : ''}>
+              <button type="button" aria-expanded={faq === i} aria-controls={`faq-${i}`} onClick={() => setFaq(faq === i ? null : i)}>
+                <span className="n">[0{i + 1}]</span><span className="q">{q}</span><span className="pm" aria-hidden="true" />
+              </button>
+              <div className="ans" id={`faq-${i}`} role="region" inert={faq !== i}><div><p>{a}</p></div></div>
+              <i className="rule" />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <footer className="contact" id="contact">
