@@ -1,3 +1,5 @@
+'use client'
+
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -5,58 +7,16 @@ import { SplitText } from 'gsap/SplitText'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
-// Edit these
-const INSTA = 'https://www.instagram.com/weebonomics101/'
-const YOUTUBE = 'https://www.youtube.com/@weebonomics_101'
-const EMAIL = 'rajm48952@gmail.com'
-const PHONE = '+977 9761754285'
+import { INSTA, YOUTUBE, EMAIL, PHONE, CRAFT, STAGES, WORKS, SOFTWARE, FAQS, CLIPS, slug } from './site'
+import { Socials, Insta, YouTube, Mail, Phone } from './ui'
+import ClientFeature from './ClientFeature'
 
 const HERO_PIECE = 'code' // which /journey/<name>-1..3.webp plays in the hero
-const NAV: [href: string, label: string][] = [['#journey', 'Journey'], ['#motion', 'Motion'], ['#craft', 'Craft'], ['#faq', 'FAQ'], ['#contact', 'Contact']]
 
-// [video file in /motion (with matching .jpg poster), title, length]
-const CLIPS: [file: string, title: string, length: string][] = [
-  ['quaso', 'Quaso', '0:21'],
-  ['apothecary-diaries', 'The Apothecary Diaries', '0:13'],
-]
 
-const icon = (d: React.ReactNode) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-)
-const Insta = () => icon(<><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".6" fill="currentColor" /></>)
-const YouTube = () => icon(<><rect x="2.5" y="5" width="19" height="14" rx="4" /><path d="m10 9 5 3-5 3z" fill="currentColor" /></>)
-const Mail = () => icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>)
-const Phone = () => icon(<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />)
-const SOCIALS: [href: string, label: string, Icon: () => React.ReactNode][] = [
-  [INSTA, 'Instagram', Insta],
-  [YOUTUBE, 'YouTube', YouTube],
-]
-const Socials = () => (
-  <div className="socials">
-    {SOCIALS.map(([h, l, I]) => <a key={l} href={h} target="_blank" rel="noreferrer" aria-label={l} title={l}><I /></a>)}
-  </div>
-)
 
-const STAGES = ['Sketch', 'Linework', 'Colour']
-const WORKS: [file: string, title: string, story: string][] = [
-  ['ponyo', 'Ponyo in a Bowl', 'A tiny fish with very big feelings. It began as loose gesture shapes to find the squish of her pose.'],
-  ['sponge', 'Gone Fishing', 'A lazy afternoon on the dock. Lots of props, so the rough stage was all about composition.'],
-  ['hattori', 'Shinchan & Hattori', 'A visual gag between two friends: timing and expression first, details later.'],
-  ['code', 'How I Code', 'One lazy paw on Enter, then straight back to the nap. A two-beat gag about how coding really feels.'],
-  ['finn', 'Finn & Jake', 'Morning routine, Adventure Time style. Stretchy Jake meant a lot of thinking about form and flow.'],
-]
-const SOFTWARE = ['Photoshop', 'FireAlpaca', 'Illustrator', 'Toon Boom']
-const CRAFT = ['Concept Art', 'Anatomy', 'Sketching', 'Character Design', '2D Animation']
-const FAQS: [q: string, a: string][] = [
-  ['What kind of work do you do?', 'Illustration, character design, concept art and 2D animation, mostly in a playful, expressive cartoon style.'],
-  ['What does your process look like?', 'Every piece goes sketch, linework, then colour, as shown in the Journey section. Feedback is gathered at the sketch stage, so changes happen early and cheaply.'],
-  ['How long does a piece take?', 'Most illustrations are finished in under a week, from first sketch to final colour.'],
-  ['Which software do you use?', 'Photoshop, FireAlpaca and Illustrator for illustration, and Toon Boom for 2D animation.'],
-  ['Are you available for work?', 'Yes. I am open to freelance projects in illustration, concept art, character design and animation.'],
-  ['Where can I see more of your work?', 'New pieces go up on Instagram and animations on YouTube. For anything else, email or WhatsApp works best.'],
-]
 
-export default function App() {
+export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null)
   const lightbox = useRef<HTMLDialogElement>(null)
   const [clip, setClip] = useState<number | null>(null)
@@ -69,7 +29,6 @@ export default function App() {
   useLayoutEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.nav', { y: -30, opacity: 0, duration: 0.8, ease: 'power3.out' })
       gsap.from('.intro > *', { y: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out' })
       gsap.from('.showcase', { y: 60, opacity: 0, duration: 1.3, delay: 0.25, ease: 'power3.out' })
 
@@ -137,27 +96,18 @@ export default function App() {
 
   return (
     <div ref={root}>
-      <nav className="nav">
-        <a href="#top" className="brand">
-          <img src="/art/weebonomics.webp" alt="" />
-          Weebonomics
-        </a>
-        <ul>{NAV.map(([h, l]) => <li key={h}><a href={h}>{l}</a></li>)}</ul>
-        <Socials />
-        <a href="#contact" className="talk">Let's talk</a>
-      </nav>
 
       <header className="hero" id="top">
         <div className="intro">
-          <span className="kicker">Illustrator & 2D Animator</span>
+          <span className="kicker">Digital Artist & Character Designer · Nepal</span>
           <h1>From a scribble<br /><em>to a story.</em></h1>
-          <p>Every piece I make takes the same journey: a messy sketch, careful linework, then colour. Scroll to walk through it.</p>
+          <p>I'm Weebonomics, a digital artist, character designer and cartoonist in Nepal. I draw cartoon characters, illustrations and 2D animation. Every piece takes the same journey: a messy sketch, careful linework, then colour. Scroll to walk through it.</p>
           <a href="#journey" className="hint">Start the journey ↓</a>
         </div>
         <figure className="showcase">
           <div className="layers">
             {STAGES.map((s, i) => (
-              <img key={s} src={`/journey/${HERO_PIECE}-${i + 1}.webp`} alt={i === 2 ? 'How I Code, finished illustration' : ''} />
+              <img key={s} src={`/journey/${HERO_PIECE}-${i + 1}.webp`} alt={i === 2 ? 'How I Code, cartoon illustration by Weebonomics' : ''} />
             ))}
           </div>
           <ol className="steps">{STAGES.map((s, i) => <li key={s} className={i === 2 ? 'on' : ''}><b>0{i + 1}</b> {s}</li>)}</ol>
@@ -178,6 +128,7 @@ export default function App() {
                 <span className="kicker">No. 0{n + 1}</span>
                 <h3>{title}</h3>
                 <p>{story}</p>
+                <a href={`/work/${slug(title)}`} className="more">See the full piece →</a>
               </div>
               <div className="stages">
                 {STAGES.map((s, i) => (
@@ -238,6 +189,8 @@ export default function App() {
         )}
       </dialog>
 
+      <div className="home-feature"><ClientFeature /></div>
+
       <section className="skills" id="craft">
         <span className="kicker reveal">Craft</span>
         <h2 className="reveal">What goes into the work</h2>
@@ -247,7 +200,7 @@ export default function App() {
             <ul>{SOFTWARE.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
           <div className="reveal">
-            <h4>Disciplines</h4>
+            <h4>Disciplines · <a href="/character-design" className="more">Character design →</a></h4>
             <ul>{CRAFT.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
         </div>
@@ -255,7 +208,7 @@ export default function App() {
 
       <section className="faq" id="faq">
         <div className="faq-bar">
-          <span data-lines>FAQs</span><span data-lines>Questions, answered</span><span data-lines>2026</span>
+          <span data-lines>FAQs</span><span data-lines>Questions, answered</span>
           <i className="rule" />
         </div>
         <div className="faq-head">
