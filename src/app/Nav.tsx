@@ -7,13 +7,14 @@ const Caret = () => <svg className="caret" viewBox="0 0 10 6" width="10" height=
 const PAGES: [href: string, label: string][] = [['/character-design', 'Character Design'], ['/about', 'About'], ['/faq', 'FAQ']]
 
 export default async function Nav() {
-  const { settings: s, works, posts, caseStudies } = await getSite()
+  const { settings: s, works, posts, caseStudies, services } = await getSite()
   const cs = caseStudies.find((c) => c.slug === s.featuredCaseStudy?.slug) ?? caseStudies[0]
   const workLinks: [href: string, title: string, sub: string][] = [
     ['/work', 'All work', 'Client work, character art and illustration'],
     ...(cs ? [[`/work/${cs.slug}`, 'Client work', `${cs.title} brand illustration`] as [string, string, string]] : []),
     ['/motion', 'Motion', '2D character animation'],
     ['/character-design', 'Character design', 'Have your character drawn'],
+    ...services.map((x) => [`/${x.slug}`, x.title, x.summary] as [string, string, string]),
   ]
   return (
     <nav className="nav" aria-label="Main">
@@ -72,6 +73,7 @@ export default async function Nav() {
           </div>
           <a href="/blog" className="big">Blog</a>
           {PAGES.map(([h, l]) => <a key={h} href={h} className="big">{l}</a>)}
+          <div className="mnav-sub">{services.map((x) => <a key={x.id} href={`/${x.slug}`}>{x.title}</a>)}</div>
           <a href="/contact" className="big">Contact</a>
           <Socials s={s} />
         </div>

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Shell from '../../Shell'
 import Rich from '../../Rich'
 import { getSite, lines, meta, src } from '../../cms'
-import { Buttons } from '../../ui'
+import Hire from '../../Hire'
 import PostList from '../PostList'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -26,11 +26,20 @@ export default async function Post({ params }: Props) {
   if (!p) notFound()
   const { posts, settings: s } = await getSite()
   const more = posts.filter((x) => x !== p).slice(0, 3)
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description,
-    datePublished: p.date, ...(p.cover && { image: p.cover.url }), url: `${s.siteUrl}/blog/${p.slug}`,
-    author: { '@type': 'Person', name: s.siteName, url: s.siteUrl },
-  }
+  const url = `${s.siteUrl}/blog/${p.slug}`
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description,
+      datePublished: p.date, dateModified: p._updatedAt, ...(p.cover && { image: p.cover.url }), url, mainEntityOfPage: url,
+      ...(p.focusKeyword && { keywords: p.focusKeyword }),
+      author: { '@type': 'Person', name: s.siteName, url: s.siteUrl, sameAs: [s.instagram, s.youtube, s.linkedin].filter(Boolean) },
+    },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: s.siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${s.siteUrl}/blog` },
+      { '@type': 'ListItem', position: 3, name: p.title, item: url },
+    ] },
+  ]
   return (
     <Shell>
       <article className="post">
@@ -46,14 +55,7 @@ export default async function Post({ params }: Props) {
         </header>
         {p.cover && <div className="mat cover"><img src={src(p.cover, 1600)} alt={p.cover.alt || p.title} /></div>}
         <div className="prose"><Rich data={p.body} stages={lines(s.stageNames)} /></div>
-        <aside className="author">
-          <img src={src(s.avatar, 160)} alt="" />
-          <div>
-            <b>{s.siteName}</b>
-            <p>{s.authorBio}</p>
-            <Buttons items={[{ label: 'Email me', url: `mailto:${s.email}`, style: 'solid' }, { label: 'Character design →', url: '/character-design', style: 'ink' }]} />
-          </div>
-        </aside>
+        <Hire subject={`About: ${p.title}`} />
       </article>
       <section className="band">
         <span className="kicker">Keep reading</span>

@@ -4,7 +4,7 @@ export const dynamic = 'force-static'
 
 // plain-text summary for AI assistants (llms.txt convention)
 export async function GET() {
-  const { settings: s, home, works, caseStudies, posts } = await getSite()
+  const { settings: s, home, works, caseStudies, posts, services } = await getSite()
   const S = s.siteUrl
   const body = `# ${s.siteName}
 
@@ -20,6 +20,7 @@ export async function GET() {
 
 - [Home](${S}/): portfolio, process, animation, FAQ
 - [Character design](${S}/character-design): character designer in Nepal, process and FAQ
+${services.map((x) => `- [${x.title}](${S}/${x.slug}): ${x.seo?.description || x.lede}`).join('\n')}
 - [Work](${S}/work): all illustrations
 - [Motion](${S}/motion): 2D animation
 - [About](${S}/about): who ${s.siteName} is

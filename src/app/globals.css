@@ -464,3 +464,9 @@ figcaption b { font-weight: 500; color: var(--muted); }
   .piece-head { grid-template-columns: minmax(0, 1fr); padding-bottom: 8vh; }
   .more-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
+
+/* footer service links */
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 44px; font-size: .9rem; }
+.foot-links a { color: #a9a49b; }
+.foot-links a:hover { color: var(--wall); }
+.contact .foot-links + small { margin-top: 6vh; }

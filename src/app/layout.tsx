@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { settings: s, home } = await getSite()
+  const { settings: s, home, services } = await getSite()
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -35,7 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     address: { '@type': 'PostalAddress', addressCountry: 'NP' },
     knowsAbout: [...lines(s.topics), ...lines(s.disciplines)],
     email: `mailto:${s.email}`,
-    sameAs: [s.instagram, s.youtube],
+    sameAs: [s.instagram, s.youtube, s.linkedin].filter(Boolean),
+    makesOffer: [{ name: 'Character design', url: '/character-design' }, ...services.map((x) => ({ name: x.title, url: `/${x.slug}` }))]
+      .map((o) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: o.name, url: s.siteUrl + o.url } })),
   }
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>

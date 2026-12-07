@@ -18,7 +18,7 @@ export const Socials = ({ s }: { s: S }) => (
 
 // '@handle ↗' from a profile URL
 export const handle = (url: string) => '@' + url.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '') + ' ↗'
-export const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`
+export const waLink = (phone: string, text?: string | null) => `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
 // CMS text → JSX: *italic accent*, [link](/url), new line = <br>
 export function rich(text?: string | null) {

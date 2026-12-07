@@ -18,9 +18,10 @@ export default async function Contact() {
       </header>
       <dl className="reach light">
         <div><dt><Mail /> Email</dt><dd><a href={`mailto:${s.email}`}>{s.email}</a></dd></div>
-        <div><dt><Phone /> Phone / WhatsApp</dt><dd><a href={waLink(s.phone)} target="_blank" rel="noreferrer">{s.phone}</a></dd></div>
+        <div><dt><Phone /> Phone / WhatsApp</dt><dd><a href={waLink(s.phone, s.whatsappMessage)} target="_blank" rel="noreferrer">{s.phone}</a></dd></div>
         <div><dt><Insta /> Instagram</dt><dd><a href={s.instagram} target="_blank" rel="noreferrer">{handle(s.instagram)}</a></dd></div>
         <div><dt><YouTube /> YouTube</dt><dd><a href={s.youtube} target="_blank" rel="noreferrer">{handle(s.youtube)}</a></dd></div>
+        {s.linkedin && <div><dt>LinkedIn</dt><dd><a href={s.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn ↗</a></dd></div>}
       </dl>
     </Shell>
   )
