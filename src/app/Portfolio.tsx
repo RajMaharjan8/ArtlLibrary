@@ -7,16 +7,19 @@ import { SplitText } from 'gsap/SplitText'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
-import { INSTA, YOUTUBE, EMAIL, PHONE, CRAFT, STAGES, WORKS, SOFTWARE, FAQS, CLIPS, slug } from './site'
-import { Socials, Insta, YouTube, Mail, Phone } from './ui'
-import ClientFeature from './ClientFeature'
+import { Socials, Insta, YouTube, Mail, Phone, Buttons, rich, handle } from './ui'
+import { lines, src, type Work, type Img } from './cms'
 
-const HERO_PIECE = 'code' // which /journey/<name>-1..3.webp plays in the hero
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Props = {
+  settings: any; home: any; works: Work[]; stages: string[]; feature: React.ReactNode
+  clips: { title: string; length: string; video: Img; poster: Img }[]
+  faqs: { id: string; question: string; answer: string }[]
+}
 
-
-
-
-export default function Portfolio() {
+export default function Portfolio({ settings: s, home, works, clips, faqs, stages, feature }: Props) {
+  const hero = works.find((w) => w.slug === home.heroWork?.slug) ?? works[0]
+  const layers = (w: Work) => [w.sketch, w.linework, w.colour]
   const root = useRef<HTMLDivElement>(null)
   const lightbox = useRef<HTMLDialogElement>(null)
   const [clip, setClip] = useState<number | null>(null)
@@ -99,42 +102,44 @@ export default function Portfolio() {
 
       <header className="hero" id="top">
         <div className="intro">
-          <span className="kicker">Digital Artist & Character Designer · Nepal</span>
-          <h1>From a scribble<br /><em>to a story.</em></h1>
-          <p>I'm Weebonomics, a digital artist, character designer and cartoonist in Nepal. I draw cartoon characters, illustrations and 2D animation. Every piece takes the same journey: a messy sketch, careful linework, then colour. Scroll to walk through it.</p>
-          <a href="#journey" className="hint">Start the journey ↓</a>
+          <span className="kicker">{home.heroKicker}</span>
+          <h1>{rich(home.heroHeading)}</h1>
+          <p>{home.heroText}</p>
+          <a href="#journey" className="hint">{home.heroLinkLabel}</a>
         </div>
-        <figure className="showcase">
-          <div className="layers">
-            {STAGES.map((s, i) => (
-              <img key={s} src={`/journey/${HERO_PIECE}-${i + 1}.webp`} alt={i === 2 ? 'How I Code, cartoon illustration by Weebonomics' : ''} />
-            ))}
-          </div>
-          <ol className="steps">{STAGES.map((s, i) => <li key={s} className={i === 2 ? 'on' : ''}><b>0{i + 1}</b> {s}</li>)}</ol>
-        </figure>
+        {hero && (
+          <figure className="showcase">
+            <div className="layers">
+              {layers(hero).map((im, i) => (
+                <img key={i} src={src(im, 1200)} alt={i === 2 ? (im?.alt ?? hero.title) : ''} />
+              ))}
+            </div>
+            <ol className="steps">{stages.map((st, i) => <li key={st} className={i === 2 ? 'on' : ''}><b>0{i + 1}</b> {st}</li>)}</ol>
+          </figure>
+        )}
       </header>
 
       <section className="journey" id="journey">
         <div className="track">
           <div className="lead">
-            <span className="kicker">The Journey</span>
-            <h2>Three stages,<br />five pieces.</h2>
-            <ol>{STAGES.map((s) => <li key={s}>{s}</li>)}</ol>
+            <span className="kicker">{home.journeyKicker}</span>
+            <h2>{rich(home.journeyHeading)}</h2>
+            <ol>{stages.map((st) => <li key={st}>{st}</li>)}</ol>
           </div>
 
-          {WORKS.map(([file, title, story], n) => (
-            <article className="chapter" key={file}>
+          {works.map((w, n) => (
+            <article className="chapter" key={w.id}>
               <div className="plate">
                 <span className="kicker">No. 0{n + 1}</span>
-                <h3>{title}</h3>
-                <p>{story}</p>
-                <a href={`/work/${slug(title)}`} className="more">See the full piece →</a>
+                <h3>{w.title}</h3>
+                <p>{w.story}</p>
+                <a href={`/work/${w.slug}`} className="more">See the full piece →</a>
               </div>
               <div className="stages">
-                {STAGES.map((s, i) => (
-                  <figure className="art" key={s}>
-                    <div className="mat"><img src={`/journey/${file}-${i + 1}.webp`} alt={`${title}, ${s.toLowerCase()} stage`} loading="lazy" /></div>
-                    <figcaption><b>0{i + 1}</b> {s}</figcaption>
+                {layers(w).map((im, i) => (
+                  <figure className="art" key={i}>
+                    <div className="mat"><img src={src(im, 1000)} alt={`${w.title}, ${stages[i]?.toLowerCase()} stage`} loading="lazy" /></div>
+                    <figcaption><b>0{i + 1}</b> {stages[i]}</figcaption>
                   </figure>
                 ))}
               </div>
@@ -142,9 +147,9 @@ export default function Portfolio() {
           ))}
 
           <div className="lead end">
-            <h2><em>Fin.</em></h2>
-            <p>More on Instagram & YouTube.</p>
-            <Socials />
+            <h2>{rich(home.journeyEndHeading)}</h2>
+            <p>{home.journeyEndText}</p>
+            <Socials s={s} />
           </div>
         </div>
         <div className="progress" aria-hidden="true"><i /></div>
@@ -152,18 +157,18 @@ export default function Portfolio() {
 
       <section className="motion" id="motion">
         <div className="motion-head">
-          <span className="kicker reveal">In Motion</span>
-          <h2 className="reveal">And sometimes,<br /><em>it moves.</em></h2>
-          <p className="reveal">Short character loops animated in Toon Boom.</p>
+          <span className="kicker reveal">{home.motionKicker}</span>
+          <h2 className="reveal">{rich(home.motionHeading)}</h2>
+          <p className="reveal">{home.motionText}</p>
         </div>
         <ul className="reel">
-          {CLIPS.map(([f, t, len], i) => (
-            <li key={f}>
-              <button type="button" onClick={() => openClip(i)} aria-label={`Play ${t}`}>
+          {clips.map((c, i) => (
+            <li key={c.title}>
+              <button type="button" onClick={() => openClip(i)} aria-label={`Play ${c.title}`}>
                 <span className="idx">0{i + 1}</span>
-                <img className="thumb" src={`/motion/${f}.jpg`} alt="" loading="lazy" />
-                <span className="ttl">{t}</span>
-                <span className="len">{len}</span>
+                <img className="thumb" src={src(c.poster, 800)} alt="" loading="lazy" />
+                <span className="ttl">{c.title}</span>
+                <span className="len">{c.length}</span>
                 <span className="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
               </button>
             </li>
@@ -175,13 +180,13 @@ export default function Portfolio() {
         onClick={(e) => e.target === lightbox.current && lightbox.current.close()}>
         {clip !== null && (
           <figure>
-            <video key={CLIPS[clip][0]} src={`/motion/${CLIPS[clip][0]}.mp4`} poster={`/motion/${CLIPS[clip][0]}.jpg`}
+            <video key={clips[clip].title} src={clips[clip].video?.url} poster={src(clips[clip].poster)}
               autoPlay loop playsInline controls />
             <figcaption>
-              <span><b>0{clip + 1}</b> {CLIPS[clip][1]}</span>
+              <span><b>0{clip + 1}</b> {clips[clip].title}</span>
               <span className="lb-nav">
-                <button type="button" onClick={() => setClip((clip + CLIPS.length - 1) % CLIPS.length)} aria-label="Previous video">←</button>
-                <button type="button" onClick={() => setClip((clip + 1) % CLIPS.length)} aria-label="Next video">→</button>
+                <button type="button" onClick={() => setClip((clip + clips.length - 1) % clips.length)} aria-label="Previous video">←</button>
+                <button type="button" onClick={() => setClip((clip + 1) % clips.length)} aria-label="Next video">→</button>
                 <button type="button" onClick={() => lightbox.current?.close()} aria-label="Close">✕</button>
               </span>
             </figcaption>
@@ -189,39 +194,40 @@ export default function Portfolio() {
         )}
       </dialog>
 
-      <div className="home-feature"><ClientFeature /></div>
+      <div className="home-feature">{feature}</div>
 
       <section className="skills" id="craft">
-        <span className="kicker reveal">Craft</span>
-        <h2 className="reveal">What goes into the work</h2>
+        <span className="kicker reveal">{home.craftKicker}</span>
+        <h2 className="reveal">{rich(home.craftHeading)}</h2>
         <div className="cols">
           <div className="reveal">
             <h4>Software</h4>
-            <ul>{SOFTWARE.map((s) => <li key={s}>{s}</li>)}</ul>
+            <ul>{lines(s.software).map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div className="reveal">
             <h4>Disciplines · <a href="/character-design" className="more">Character design →</a></h4>
-            <ul>{CRAFT.map((s) => <li key={s}>{s}</li>)}</ul>
+            <ul>{lines(s.disciplines).map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
         </div>
       </section>
 
       <section className="faq" id="faq">
         <div className="faq-bar">
-          <span data-lines>FAQs</span><span data-lines>Questions, answered</span>
+          <span data-lines>{home.faqKicker}</span><span data-lines>{home.faqLabel}</span>
           <i className="rule" />
         </div>
         <div className="faq-head">
-          <h2><span data-lines>Get answers to</span><em data-lines>your questions</em></h2>
-          <p data-lines>Everything you might want to know before we work together. Still unsure? Just ask.</p>
+          {/* each heading line is its own masked reveal; *accent* lines render italic */}
+          <h2>{lines(home.faqHeading).map((l: string) => /^\*.*\*$/.test(l) ? <em key={l} data-lines>{l.slice(1, -1)}</em> : <span key={l} data-lines>{l}</span>)}</h2>
+          <p data-lines>{home.faqText}</p>
         </div>
         <ul className="faq-list">
-          {FAQS.map(([q, a], i) => (
-            <li key={q} className={faq === i ? 'open' : ''}>
+          {faqs.map((f, i) => (
+            <li key={f.id} className={faq === i ? 'open' : ''}>
               <button type="button" aria-expanded={faq === i} aria-controls={`faq-${i}`} onClick={() => setFaq(faq === i ? null : i)}>
-                <span className="n">[0{i + 1}]</span><span className="q">{q}</span><span className="pm" aria-hidden="true" />
+                <span className="n">[0{i + 1}]</span><span className="q">{f.question}</span><span className="pm" aria-hidden="true" />
               </button>
-              <div className="ans" id={`faq-${i}`} role="region" inert={faq !== i}><div><p>{a}</p></div></div>
+              <div className="ans" id={`faq-${i}`} role="region" inert={faq !== i}><div><p>{f.answer}</p></div></div>
               <i className="rule" />
             </li>
           ))}
@@ -229,20 +235,17 @@ export default function Portfolio() {
       </section>
 
       <footer className="contact" id="contact">
-        <h2 className="reveal">Let's make<br /><em>something together.</em></h2>
-        <p className="reveal">Open for freelance illustration, concept art, character design & animation.</p>
+        <h2 className="reveal">{rich(home.contactHeading)}</h2>
+        <p className="reveal">{home.contactText}</p>
         <dl className="reach reveal">
-          <div><dt><Mail /> Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
-          <div><dt><Phone /> Phone</dt><dd><a href={`tel:${PHONE.replace(/\s/g, '')}`}>{PHONE}</a></dd></div>
-          <div><dt><Insta /> Instagram</dt><dd><a href={INSTA} target="_blank" rel="noreferrer">@weebonomics101 ↗</a></dd></div>
-          <div><dt><YouTube /> YouTube</dt><dd><a href={YOUTUBE} target="_blank" rel="noreferrer">@weebonomics_101 ↗</a></dd></div>
+          <div><dt><Mail /> Email</dt><dd><a href={`mailto:${s.email}`}>{s.email}</a></dd></div>
+          <div><dt><Phone /> Phone</dt><dd><a href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></dd></div>
+          <div><dt><Insta /> Instagram</dt><dd><a href={s.instagram} target="_blank" rel="noreferrer">{handle(s.instagram)}</a></dd></div>
+          <div><dt><YouTube /> YouTube</dt><dd><a href={s.youtube} target="_blank" rel="noreferrer">{handle(s.youtube)}</a></dd></div>
         </dl>
-        <div className="ctas reveal">
-          <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
-          <a className="btn" href={`https://wa.me/${PHONE.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
-        </div>
-        <Socials />
-        <small>© 2026 Weebonomics · Fan art characters belong to their respective owners.</small>
+        <Buttons items={home.contactCtas} className="ctas reveal" />
+        <Socials s={s} />
+        <small>{s.copyright}</small>
       </footer>
     </div>
   )

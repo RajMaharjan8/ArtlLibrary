@@ -1,51 +1,39 @@
 import type { Metadata } from 'next'
 import Shell from '../Shell'
-import { CRAFT, SOFTWARE, WORKS, EMAIL, PHONE, slug } from '../site'
+import { getSite, lines, meta, src } from '../cms'
+import { Buttons, rich } from '../ui'
 import ClientFeature from '../ClientFeature'
 
-const title = 'Character Designer & Character Artist in Nepal | Weebonomics'
-const description = 'Weebonomics is a character designer and character artist in Nepal: cartoon characters, brand illustration and logos, usually finished in under a week. Email or WhatsApp to hire.'
-
-export const metadata: Metadata = { title, description, alternates: { canonical: '/character-design' }, openGraph: { title, description, images: '/journey/ponyo-3.webp' } }
-
-// banner wall: 3 drifting columns of finished pieces from /public/art
-const TILES = [
-  ['ponyo', 'gojo-croissant', 'spongebob', 'marshmello'],
-  ['how-i-code', 'pikachu-shinchan', 'apothecary-nap', 'hotdog-crew'],
-  ['finn-brushing', 'sukuna', 'kitchen-drama', 'asl-brothers'],
-]
-
-const QA: [string, string][] = [
-  ['Who is a character designer in Nepal I can hire?', 'Weebonomics is a freelance character designer and digital artist based in Nepal, working in a playful cartoon style.'],
-  ['Can you draw a character for my shop?', 'Yes. For SweetFusion I drew Chopper into a brand illustration, agreed on a rough first, and the shop now uses it. They later asked me for their logo too.'],
-  ['How long does character design take?', 'Most illustrations are finished in under a week, from first sketch to final colour.'],
-  ['Which software is used?', `${SOFTWARE.slice(0, 3).join(', ')} for illustration, and ${SOFTWARE[3]} for 2D animation.`],
-  ['How do I get in touch?', `Email ${EMAIL} or WhatsApp ${PHONE}.`],
-]
-const ld = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: QA.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...meta((await getSite()).characterDesign.seo), alternates: { canonical: '/character-design' } }
 }
 
-export default function CharacterDesign() {
+export default async function CharacterDesign() {
+  const { characterDesign: p, settings: s, works } = await getSite()
+  const qa: { id: string; question: string; answer: string }[] = p.faqs ?? []
+  // banner wall: the banner images split into 3 drifting columns
+  const tiles: { url: string }[] = p.tiles ?? []
+  const per = Math.ceil(tiles.length / 3)
+  const cols = [0, 1, 2].map((c) => tiles.slice(c * per, (c + 1) * per))
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: qa.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  }
   return (
     <Shell>
       <header className="cd-banner">
         <div className="cd-copy">
-          <span className="kicker">Character designer · Character artist · Nepal</span>
-          <h1>Character designer <em>in Nepal.</em></h1>
-          <p className="lede">Playful, expressive cartoon characters, brand illustration and logos, designed and drawn by Weebonomics, a digital artist in Nepal. Most pieces are finished in under a week.</p>
-          <div className="ctas">
-            <a className="btn solid" href={`mailto:${EMAIL}`}>Start a project ↗</a>
-            <a className="btn light" href={`https://wa.me/${PHONE.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
-          </div>
+          <span className="kicker">{p.kicker}</span>
+          <h1>{rich(p.heading)}</h1>
+          <p className="lede">{rich(p.lede)}</p>
+          <Buttons items={p.ctas} />
         </div>
         <div className="tiles" aria-hidden="true">
           <div className="tilt">
-            {TILES.map((col, c) => (
+            {cols.map((col, c) => (
               <div className="strip" key={c}>
-                {[...col, ...col].map((f, i) => <img key={i} src={`/art/${f}.webp`} alt="" />)}
+                {[...col, ...col].map((t, i) => <img key={i} src={src(t, 500)} alt="" />)}
               </div>
             ))}
           </div>
@@ -54,42 +42,43 @@ export default function CharacterDesign() {
 
       <ClientFeature />
 
-
       <section className="band skills-band">
         <div className="cols">
-          <div><h4>What I do</h4><ul>{CRAFT.map((s) => <li key={s}>{s}</li>)}</ul></div>
-          <div><h4>Tools</h4><ul>{SOFTWARE.map((s) => <li key={s}>{s}</li>)}</ul></div>
+          <div><h4>What I do</h4><ul>{lines(s.disciplines).map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <div><h4>Tools</h4><ul>{lines(s.software).map((x) => <li key={x}>{x}</li>)}</ul></div>
         </div>
       </section>
 
       <section className="band">
-        <span className="kicker">Selected work</span>
-        <h2>Characters I've <em>drawn.</em></h2>
+        <span className="kicker">{p.workKicker}</span>
+        <h2>{rich(p.workHeading)}</h2>
         <div className="grid">
-          {WORKS.map(([file, t, story]) => (
-            <a key={file} href={`/work/${slug(t)}`} className="card">
-              <div className="mat"><img src={`/journey/${file}-3.webp`} alt={`${t}, cartoon character illustration by Weebonomics`} loading="lazy" /></div>
-              <h3>{t} <span>→</span></h3>
-              <p>{story}</p>
+          {works.map((w) => (
+            <a key={w.id} href={`/work/${w.slug}`} className="card">
+              <div className="mat"><img src={src(w.colour, 800)} alt={`${w.title}, cartoon character illustration by ${s.siteName}`} loading="lazy" /></div>
+              <h3>{w.title} <span>→</span></h3>
+              <p>{w.story}</p>
             </a>
           ))}
         </div>
       </section>
 
-      <section className="band qa-band">
-        <div>
-          <span className="kicker">Questions</span>
-          <h2>Before we <em>start.</em></h2>
-        </div>
-        <div className="qa">
-          {QA.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}<span className="pm" aria-hidden="true" /></summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {qa.length > 0 && (
+        <section className="band qa-band">
+          <div>
+            <span className="kicker">{p.faqKicker}</span>
+            <h2>{rich(p.faqHeading)}</h2>
+          </div>
+          <div className="qa">
+            {qa.map((f) => (
+              <details key={f.id}>
+                <summary>{f.question}<span className="pm" aria-hidden="true" /></summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     </Shell>
   )

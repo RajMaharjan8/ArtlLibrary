@@ -1,35 +1,36 @@
-import { SITE, EMAIL, PHONE, INSTA, YOUTUBE, CRAFT, SOFTWARE, WORKS, slug } from '../site'
-import { POSTS } from '../blog/posts'
+import { getSite, lines } from '../cms'
 
 export const dynamic = 'force-static'
 
 // plain-text summary for AI assistants (llms.txt convention)
-export function GET() {
-  const body = `# Weebonomics
+export async function GET() {
+  const { settings: s, home, works, caseStudies, posts } = await getSite()
+  const S = s.siteUrl
+  const body = `# ${s.siteName}
 
-> Digital artist, character designer, character artist and cartoonist based in Nepal. Open for freelance work.
+> ${home.seo?.description ?? ''}
 
-- Disciplines: ${CRAFT.join(', ')}
-- Software: ${SOFTWARE.join(', ')}
-- Contact: ${EMAIL}, WhatsApp ${PHONE}
-- Instagram: ${INSTA}
-- YouTube: ${YOUTUBE}
+- Disciplines: ${lines(s.disciplines).join(', ')}
+- Software: ${lines(s.software).join(', ')}
+- Contact: ${s.email}, WhatsApp ${s.phone}
+- Instagram: ${s.instagram}
+- YouTube: ${s.youtube}
 
 ## Pages
 
-- [Home](${SITE}/): portfolio, process, animation, FAQ
-- [Character design](${SITE}/character-design): character designer in Nepal, process and FAQ
-- [Work](${SITE}/work): all illustrations
-- [SweetFusion brand illustration](${SITE}/work/sweetfusion): client case study, a brand illustration featuring Chopper (rough to final) used by the SweetFusion shop in Pimbahal, Lalitpur, plus their logo
-- [Motion](${SITE}/motion): 2D animation
-- [About](${SITE}/about): who Weebonomics is
-- [FAQ](${SITE}/faq): common questions
-- [Contact](${SITE}/contact): email and WhatsApp
-${WORKS.map(([, t, story]) => `- [${t}](${SITE}/work/${slug(t)}): ${story}`).join('\n')}
+- [Home](${S}/): portfolio, process, animation, FAQ
+- [Character design](${S}/character-design): character designer in Nepal, process and FAQ
+- [Work](${S}/work): all illustrations
+- [Motion](${S}/motion): 2D animation
+- [About](${S}/about): who ${s.siteName} is
+- [FAQ](${S}/faq): common questions
+- [Contact](${S}/contact): email and WhatsApp
+${caseStudies.map((c) => `- [${c.title} case study](${S}/work/${c.slug}): ${c.seo?.description || c.lede}`).join('\n')}
+${works.map((w) => `- [${w.title}](${S}/work/${w.slug}): ${w.story}`).join('\n')}
 
 ## Blog
 
-${POSTS.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
+${posts.map((p) => `- [${p.title}](${S}/blog/${p.slug}): ${p.description}`).join('\n')}
 `
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }

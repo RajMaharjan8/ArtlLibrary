@@ -1,35 +1,35 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Shell from '../../Shell'
-import { SITE, EMAIL } from '../../site'
-import { POSTS } from '../posts'
+import Rich from '../../Rich'
+import { getSite, lines, meta, src } from '../../cms'
+import { Buttons } from '../../ui'
 import PostList from '../PostList'
 
 type Props = { params: Promise<{ slug: string }> }
-const find = async (p: Props['params']) => { const { slug } = await p; return POSTS.find((x) => x.slug === slug) }
+const find = async (p: Props['params']) => { const { slug } = await p; return (await getSite()).posts.find((x) => x.slug === slug) }
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export const generateStaticParams = () => POSTS.map((p) => ({ slug: p.slug }))
+export const dynamicParams = false
+export const generateStaticParams = async () => (await getSite()).posts.map((p) => ({ slug: p.slug }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await find(params)
   if (!p) return {}
-  return {
-    title: `${p.title} | Weebonomics`,
-    description: p.description,
-    alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: 'article', publishedTime: p.date, title: p.title, description: p.description, ...(p.cover && { images: p.cover }) },
-  }
+  const { settings: s } = await getSite()
+  const m = meta(p.seo, { title: `${p.title} | ${s.siteName}`, description: p.description, image: p.cover?.url })
+  return { ...m, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { ...m.openGraph, type: 'article', publishedTime: p.date } }
 }
 
 export default async function Post({ params }: Props) {
   const p = await find(params)
   if (!p) notFound()
-  const more = POSTS.filter((x) => x !== p).slice(0, 3)
+  const { posts, settings: s } = await getSite()
+  const more = posts.filter((x) => x !== p).slice(0, 3)
   const ld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description,
-    datePublished: p.date, ...(p.cover && { image: SITE + p.cover }), url: `${SITE}/blog/${p.slug}`,
-    author: { '@type': 'Person', name: 'Weebonomics', url: SITE },
+    datePublished: p.date, ...(p.cover && { image: p.cover.url }), url: `${s.siteUrl}/blog/${p.slug}`,
+    author: { '@type': 'Person', name: s.siteName, url: s.siteUrl },
   }
   return (
     <Shell>
@@ -39,22 +39,19 @@ export default async function Post({ params }: Props) {
           <h1>{p.title}</h1>
           <p className="lede">{p.description}</p>
           <div className="byline">
-            <img src="/art/weebonomics.webp" alt="" />
-            <span><b>Weebonomics</b> · Digital artist & character designer, Nepal</span>
+            <img src={src(s.avatar, 96)} alt="" />
+            <span><b>{s.siteName}</b> · {s.byline}</span>
             <time dateTime={p.date}>{fmt(p.date)}</time>
           </div>
         </header>
-        {p.cover && <div className="mat cover"><img src={p.cover} alt={p.title} /></div>}
-        <div className="prose">{p.body}</div>
+        {p.cover && <div className="mat cover"><img src={src(p.cover, 1600)} alt={p.cover.alt || p.title} /></div>}
+        <div className="prose"><Rich data={p.body} stages={lines(s.stageNames)} /></div>
         <aside className="author">
-          <img src="/art/weebonomics.webp" alt="" />
+          <img src={src(s.avatar, 160)} alt="" />
           <div>
-            <b>Weebonomics</b>
-            <p>Digital artist, character designer and cartoonist in Nepal. Open for freelance character design, illustration and 2D animation.</p>
-            <div className="ctas">
-              <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
-              <a className="btn ink" href="/character-design">Character design →</a>
-            </div>
+            <b>{s.siteName}</b>
+            <p>{s.authorBio}</p>
+            <Buttons items={[{ label: 'Email me', url: `mailto:${s.email}`, style: 'solid' }, { label: 'Character design →', url: '/character-design', style: 'ink' }]} />
           </div>
         </aside>
       </article>

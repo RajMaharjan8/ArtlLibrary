@@ -1,18 +1,17 @@
-import { EMAIL, PHONE } from './site'
+import { getSite } from './cms'
+import { Buttons, rich } from './ui'
 
 // main + contact footer for every page except the home page (nav lives in layout.tsx)
-export default function Shell({ children }: { children: React.ReactNode }) {
+export default async function Shell({ children }: { children: React.ReactNode }) {
+  const { settings: s } = await getSite()
   return (
     <>
       <main className="page">{children}</main>
       <footer className="contact">
-        <h2>Let's make<br /><em>something together.</em></h2>
-        <p>Digital artist & character designer in Nepal, open for freelance illustration, concept art, character design & animation.</p>
-        <div className="ctas">
-          <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
-          <a className="btn" href={`https://wa.me/${PHONE.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
-        </div>
-        <small>© 2026 Weebonomics · Fan art characters belong to their respective owners.</small>
+        <h2>{rich(s.footerHeading)}</h2>
+        <p>{s.footerText}</p>
+        <Buttons items={s.footerCtas} />
+        <small>{s.copyright}</small>
       </footer>
     </>
   )

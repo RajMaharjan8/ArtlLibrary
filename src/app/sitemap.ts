@@ -1,11 +1,19 @@
 import type { MetadataRoute } from 'next'
-import { SITE, WORKS, slug } from './site'
-import { POSTS } from './blog/posts'
-import { PAGES } from './blog/BlogIndex'
+import { getSite } from './cms'
+import { PER_PAGE } from './blog/BlogIndex'
 
 export const dynamic = 'force-static'
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ['', '/work', '/work/sweetfusion', '/motion', '/character-design', '/about', '/faq', '/contact', '/blog', ...WORKS.map(([, t]) => `/work/${slug(t)}`), ...POSTS.map((p) => `/blog/${p.slug}`), ...Array.from({ length: PAGES - 1 }, (_, i) => `/blog/page/${i + 2}`)]
-  return paths.map((p) => ({ url: SITE + p }))
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { settings: s, works, caseStudies, posts } = await getSite()
+  const pages = Math.ceil(posts.length / PER_PAGE)
+  const paths = [
+    '', '/work', '/motion', '/character-design', '/about', '/faq', '/contact', '/blog',
+    ...[...caseStudies, ...works].filter((x) => !x.seo?.noIndex).map((x) => `/work/${x.slug}`),
+    ...Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => `/blog/page/${i + 2}`),
+  ]
+  return [
+    ...paths.map((p) => ({ url: s.siteUrl + p })),
+    ...posts.filter((p) => !p.seo?.noIndex).map((p) => ({ url: `${s.siteUrl}/blog/${p.slug}`, lastModified: p.date })),
+  ]
 }

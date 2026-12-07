@@ -1,26 +1,26 @@
 import type { Metadata } from 'next'
 import Shell from '../Shell'
-import { CLIPS } from '../site'
+import { getSite, meta, src } from '../cms'
+import { rich } from '../ui'
 
-export const metadata: Metadata = {
-  title: 'Motion | 2D Character Animation by Weebonomics',
-  description: 'Short 2D character animation loops by Weebonomics, a digital artist and character designer in Nepal, animated in Toon Boom.',
-  alternates: { canonical: '/motion' },
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...meta((await getSite()).motion.seo), alternates: { canonical: '/motion' } }
 }
 
-export default function Motion() {
+export default async function Motion() {
+  const { motion: p, clips } = await getSite()
   return (
     <Shell>
       <header className="blog-head">
-        <span className="kicker">Motion</span>
-        <h1>And sometimes, <em>it moves.</em></h1>
-        <p className="lede">Short character loops animated in Toon Boom.</p>
+        <span className="kicker">{p.kicker}</span>
+        <h1>{rich(p.heading)}</h1>
+        <p className="lede">{rich(p.lede)}</p>
       </header>
       <div className="clips">
-        {CLIPS.map(([f, t, len], i) => (
-          <figure key={f}>
-            <video src={`/motion/${f}.mp4`} poster={`/motion/${f}.jpg`} controls loop playsInline preload="none" />
-            <figcaption><b>0{i + 1}</b> {t} <span>{len}</span></figcaption>
+        {clips.map((c: { title: string; length: string; video: { url: string }; poster: { url: string } }, i: number) => (
+          <figure key={c.title}>
+            <video src={c.video?.url} poster={src(c.poster)} controls loop playsInline preload="none" />
+            <figcaption><b>0{i + 1}</b> {c.title} <span>{c.length}</span></figcaption>
           </figure>
         ))}
       </div>

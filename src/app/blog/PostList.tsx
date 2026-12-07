@@ -1,4 +1,4 @@
-import type { Post } from './posts'
+import { src, type Post } from '../cms'
 
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -7,14 +7,14 @@ export default function PostList({ posts }: { posts: Post[] }) {
   return (
     <ul className="posts">
       {posts.map((p) => (
-        <li key={p.slug}>
+        <li key={p.id}>
           <a href={`/blog/${p.slug}`}>
             <time dateTime={p.date}>{fmt(p.date)}</time>
             <div>
               <h3>{p.title}</h3>
               <p>{p.description}</p>
             </div>
-            {p.cover ? <img src={p.cover} alt="" loading="lazy" /> : <span className="arrow" aria-hidden="true">→</span>}
+            {p.cover ? <img src={src(p.cover, 400)} alt="" loading="lazy" /> : <span className="arrow" aria-hidden="true">→</span>}
           </a>
         </li>
       ))}
