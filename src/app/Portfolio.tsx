@@ -7,7 +7,7 @@ import { SplitText } from 'gsap/SplitText'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
-import { Socials, Insta, YouTube, Mail, Phone, Buttons, rich, handle } from './ui'
+import { Socials, rich } from './ui'
 import { lines, src, type Work, type Img } from './cms'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -234,19 +234,6 @@ export default function Portfolio({ settings: s, home, works, clips, faqs, stage
         </ul>
       </section>
 
-      <footer className="contact" id="contact">
-        <h2 className="reveal">{rich(home.contactHeading)}</h2>
-        <p className="reveal">{home.contactText}</p>
-        <dl className="reach reveal">
-          <div><dt><Mail /> Email</dt><dd><a href={`mailto:${s.email}`}>{s.email}</a></dd></div>
-          <div><dt><Phone /> Phone</dt><dd><a href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></dd></div>
-          <div><dt><Insta /> Instagram</dt><dd><a href={s.instagram} target="_blank" rel="noreferrer">{handle(s.instagram)}</a></dd></div>
-          <div><dt><YouTube /> YouTube</dt><dd><a href={s.youtube} target="_blank" rel="noreferrer">{handle(s.youtube)}</a></dd></div>
-        </dl>
-        <Buttons items={home.contactCtas} className="ctas reveal" />
-        <Socials s={s} />
-        <small>{s.copyright}</small>
-      </footer>
     </div>
   )
 }

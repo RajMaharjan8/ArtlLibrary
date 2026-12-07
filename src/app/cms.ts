@@ -27,7 +27,7 @@ const QUERY = `{
   home: homePage {
     ${seo} heroKicker heroHeading heroText heroLinkLabel heroWork { slug }
     journeyKicker journeyHeading journeyEndHeading journeyEndText motionKicker motionHeading motionText
-    craftKicker craftHeading faqKicker faqLabel faqHeading faqText contactHeading contactText contactCtas { ${btn} }
+    craftKicker craftHeading faqKicker faqLabel faqHeading faqText
   }
   characterDesign: characterDesignPage { ${page} ctas { ${btn} } tiles { url } workKicker workHeading faqKicker faqHeading faqs { id question answer } }
   about: aboutPage { ${page} elsewhereKicker elsewhereHeading ctas { ${btn} } }

@@ -478,3 +478,7 @@ figcaption b { font-weight: 500; color: var(--muted); }
 
 /* hire box: breathing room before the footer */
 .author { margin-bottom: 14vh; }
+
+/* service page gallery captions */
+.card figcaption { margin-top: 18px; max-width: 40ch; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+figure.card { margin: 0; }

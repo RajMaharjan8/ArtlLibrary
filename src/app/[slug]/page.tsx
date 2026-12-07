@@ -51,7 +51,7 @@ export default async function Service({ params }: Props) {
             {p.gallery.map((im: Img) => (
               <figure key={im!.url} className="card">
                 <div className="mat"><img src={src(im, 900)} alt={im!.alt ?? ''} loading="lazy" /></div>
-                {im!.alt && <p>{im!.alt}</p>}
+                {im!.alt && <figcaption>{im!.alt}</figcaption>}
               </figure>
             ))}
           </div>
