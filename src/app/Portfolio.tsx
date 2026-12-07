@@ -32,21 +32,20 @@ export default function Portfolio({ settings: s, home, works, clips, faqs, stage
   useLayoutEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.intro > *', { y: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out' })
-      gsap.from('.showcase', { y: 60, opacity: 0, duration: 1.3, delay: 0.25, ease: 'power3.out' })
+      // no intro fade: the hero is shown as rendered, so the page never "loads twice"
 
-      // hero piece plays its own journey on loop: sketch → linework → colour
+      // hero piece plays its own journey on loop. It starts from the finished colour the page
+      // was rendered with, holds, then replays sketch → linework → colour (no jump on load).
       const [, line, colour] = gsap.utils.toArray<HTMLElement>('.layers img')
       const steps = gsap.utils.toArray<HTMLElement>('.steps li')
       const mark = (i: number) => () => steps.forEach((s, j) => s.classList.toggle('on', i === j))
       const hidden = 'inset(0 100% 0 0)'
-      gsap.set([line, colour], { clipPath: hidden })
-      mark(0)()
-      gsap.timeline({ repeat: -1, delay: 0.3 })
-        .set([line, colour], { clipPath: hidden, opacity: 1 }).call(mark(0))
+      gsap.timeline({ repeat: -1, delay: 2 })
+        .to([line, colour], { opacity: 0, duration: 0.5 }).call(mark(0))
+        .set([line, colour], { clipPath: hidden, opacity: 1 })
         .to(line, { clipPath: 'inset(0 0% 0 0)', duration: 0.8, ease: 'power2.inOut', delay: 0.4 }).call(mark(1))
         .to(colour, { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'power2.inOut', delay: 0.9 }).call(mark(2))
-        .to([line, colour], { opacity: 0, duration: 0.5, delay: 1.8 })
+        .to({}, { duration: 1.8 }) // hold on the finished piece before the next loop
 
       // hero art eases back as you scroll away
       gsap.to('.showcase', { yPercent: -12, scale: 0.94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
