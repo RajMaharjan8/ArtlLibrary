@@ -470,3 +470,11 @@ figcaption b { font-weight: 500; color: var(--muted); }
 .foot-links a { color: #a9a49b; }
 .foot-links a:hover { color: var(--wall); }
 .contact .foot-links + small { margin-top: 6vh; }
+
+/* blog: load more */
+.load-more { display: flex; justify-content: center; margin: -6vh 0 12vh; }
+.load-more span { color: var(--muted); margin-left: 6px; }
+.load-more .btn:hover span { color: inherit; }
+
+/* hire box: breathing room before the footer */
+.author { margin-bottom: 14vh; }

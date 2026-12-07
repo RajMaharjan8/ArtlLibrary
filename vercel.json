@@ -1,3 +1,4 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "redirects": [{ "source": "/blog/page/:n", "destination": "/blog", "permanent": true }]
 }

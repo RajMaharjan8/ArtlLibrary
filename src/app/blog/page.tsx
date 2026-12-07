@@ -7,5 +7,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Blog() {
-  return <BlogIndex page={1} />
+  return <BlogIndex />
 }
