@@ -1,4 +1,8 @@
 {
   "framework": "nextjs",
-  "redirects": [{ "source": "/blog/page/:n", "destination": "/blog", "permanent": true }]
+  "redirects": [
+    { "source": "/blog/page/:n", "destination": "/blog", "permanent": true },
+    { "source": "/sticker-and-emote-design", "destination": "/sticker-design", "permanent": true },
+    { "source": "/blog/custom-emotes-for-twitch-and-discord", "destination": "/blog/how-to-design-cartoon-stickers", "permanent": true }
+  ]
 }
