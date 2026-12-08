@@ -9,7 +9,7 @@ import { Buttons, rich } from '../ui'
 // service pages (DatoCMS "Service page" model): /comic-artist, /mascot-design, ...
 type Props = { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true // new CMS slugs render without a deploy
 export const generateStaticParams = async () => (await getSite()).services.map((s) => ({ slug: s.slug }))
 const find = async (p: Props['params']) => { const { slug } = await p; return (await getSite()).services.find((x) => x.slug === slug) }
 

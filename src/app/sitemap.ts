@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getSite } from './cms'
 
-export const dynamic = 'force-static'
+export const revalidate = 60
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = await getSite()

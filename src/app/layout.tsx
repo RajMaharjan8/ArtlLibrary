@@ -8,6 +8,9 @@ import './globals.css'
 const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans' })
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif' })
 
+// every page refreshes its DatoCMS content at most once a minute (must be a literal; matches REVALIDATE in cms.ts)
+export const revalidate = 60
+
 // site-wide defaults come from the Home page SEO field in DatoCMS
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s, home } = await getSite()

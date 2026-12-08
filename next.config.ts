@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
-// static HTML in out/, deployable to any host like the old Vite dist/
-const nextConfig: NextConfig = { output: 'export' }
+// Pages are prerendered, then refreshed from DatoCMS every 60 s (ISR), so CMS changes go live without a deploy.
+const nextConfig: NextConfig = {}
 
 export default nextConfig

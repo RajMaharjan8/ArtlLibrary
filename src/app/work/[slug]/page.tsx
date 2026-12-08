@@ -8,7 +8,7 @@ import { rich } from '../../ui'
 // /work/<slug> serves both illustrations (Work model) and client case studies (Case study model)
 type Props = { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true // new CMS slugs render without a deploy
 export async function generateStaticParams() {
   const { works, caseStudies } = await getSite()
   return [...works, ...caseStudies].map((x) => ({ slug: x.slug }))

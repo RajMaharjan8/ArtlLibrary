@@ -1,6 +1,6 @@
 import { getSite, lines } from '../cms'
 
-export const dynamic = 'force-static'
+export const revalidate = 60
 
 // plain-text summary for AI assistants (llms.txt convention)
 export async function GET() {

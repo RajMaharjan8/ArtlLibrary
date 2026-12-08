@@ -1,5 +1,5 @@
-// All site content comes from DatoCMS, fetched once per build.
-// Content changes go live through a rebuild (DatoCMS build trigger → Vercel deploy hook).
+// All site content comes from DatoCMS. The response is cached for REVALIDATE seconds, so any change in DatoCMS
+// (posts, text, images) shows on the live site within about a minute, with no deploy.
 // ponytail: one query for the whole site, fine for hundreds of records; split per page if the blog grows past ~100 posts.
 
 const img = 'url alt width height'
@@ -69,15 +69,14 @@ export type CaseStudy = Record<string, any> & { id: string; title: string; slug:
 export type Site = Record<string, any> & { works: Work[]; posts: Post[]; caseStudies: CaseStudy[]; services: Service[] }
 export type Service = Record<string, any> & { id: string; title: string; slug: string; summary: string; seo: Seo }
 
-const BUILD = process.env.VERCEL_DEPLOYMENT_ID ?? Date.now()
+export const REVALIDATE = 60
 
 async function load(): Promise<Site> {
   const token = process.env.DATOCMS_READ_TOKEN
   if (!token) throw new Error('DATOCMS_READ_TOKEN is not set (see .env.local / Vercel env vars)')
-  // Next caches fetch() in .next/cache (and Vercel restores it between builds), which would
-  // rebuild with stale content after a DatoCMS publish. A per-build key makes every build fetch fresh.
-  const res = await fetch(`https://graphql.datocms.com/?build=${BUILD}`, {
+  const res = await fetch('https://graphql.datocms.com/', {
     method: 'POST',
+    next: { revalidate: REVALIDATE }, // one shared cached copy for all pages, refreshed in the background
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: QUERY }),
   })
@@ -86,9 +85,8 @@ async function load(): Promise<Site> {
   return json.data
 }
 
-// fetched once per build process; fresh on every request in `next dev`
-let cached: Promise<Site> | undefined
-export const getSite = () => (process.env.NODE_ENV === 'development' ? load() : (cached ??= load()))
+// Next dedupes this fetch within a render and caches it across pages (see REVALIDATE)
+export const getSite = load
 
 export const lines = (s?: string | null) => (s ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
 // Dato image CDN: modern formats, capped width

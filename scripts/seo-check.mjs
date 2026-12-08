@@ -1,5 +1,5 @@
 // On-page SEO / AEO check for every post and service page with a focus keyword.
-// Reads the built HTML in out/, so run after a build:  npm run build && npm run seo
+// Reads the prerendered HTML in .next/server/app/, so run after a build:  npm run build && npm run seo
 // Checks: keyword density (uses per 100 words, aim 0.5–3%), keyword in title / meta description / H1 / first paragraph / an H2 / URL,
 // word count, internal links, structured data.
 import { readFileSync, existsSync } from 'node:fs'
@@ -23,7 +23,7 @@ const count = (text, kw) => (` ${norm(text)} `.split(` ${norm(kw)} `).length - 1
 
 const rows = []
 for (const { path, kw } of pages) {
-  const file = `out${path}.html`
+  const file = `.next/server/app${path}.html`
   if (!existsSync(file)) { rows.push({ page: path, issue: 'not built' }); continue }
   const html = readFileSync(file, 'utf8')
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? html

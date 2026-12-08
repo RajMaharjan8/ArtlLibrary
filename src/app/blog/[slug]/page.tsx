@@ -10,7 +10,7 @@ type Props = { params: Promise<{ slug: string }> }
 const find = async (p: Props['params']) => { const { slug } = await p; return (await getSite()).posts.find((x) => x.slug === slug) }
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export const dynamicParams = false
+export const dynamicParams = true // new CMS slugs render without a deploy
 export const generateStaticParams = async () => (await getSite()).posts.map((p) => ({ slug: p.slug }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

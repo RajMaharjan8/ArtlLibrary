@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
+    "start": "next start",
     "lint": "oxlint",
     "seo": "node --env-file=.env.local scripts/seo-check.mjs"
   },
