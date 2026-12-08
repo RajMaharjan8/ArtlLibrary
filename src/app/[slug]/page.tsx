@@ -25,6 +25,8 @@ export default async function Service({ params }: Props) {
   const { settings: s } = await getSite()
   const url = `${s.siteUrl}/${p.slug}`
   const qa: { id: string; question: string; answer: string }[] = p.faqs ?? []
+  // a gallery of only tall artwork (e.g. phone case designs) gets full-bleed rounded cards instead of square white mats
+  const allTall = p.gallery?.length > 0 && p.gallery.every((im: Img) => im?.width && im?.height && im.height > im.width * 1.3)
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'Service', name: p.seo?.title || p.title, serviceType: p.title,
@@ -49,7 +51,7 @@ export default async function Service({ params }: Props) {
           <h2>{rich(p.galleryHeading)}</h2>
           <div className="grid">
             {p.gallery.map((im: Img) => (
-              <figure key={im!.url} className="card">
+              <figure key={im!.url} className={allTall ? 'card tall' : 'card'}>
                 <div className="mat"><img src={src(im, 900)} alt={im!.alt ?? ''} loading="lazy" /></div>
                 {im!.alt && <figcaption>{im!.alt}</figcaption>}
               </figure>

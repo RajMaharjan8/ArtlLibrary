@@ -9,13 +9,14 @@ const PAGES: [href: string, label: string][] = [['/character-design', 'Character
 export default async function Nav() {
   const { settings: s, works, posts, caseStudies, services } = await getSite()
   const cs = caseStudies.find((c) => c.slug === s.featuredCaseStudy?.slug) ?? caseStudies[0]
-  const workLinks: [href: string, title: string, sub: string][] = [
-    ['/work', 'All work', 'Client work, character art and illustration'],
-    ...(cs ? [[`/work/${cs.slug}`, 'Client work', `${cs.title} brand illustration`] as [string, string, string]] : []),
+  type L = [href: string, title: string, sub: string]
+  const portfolio: L[] = [
+    ['/work', 'All work', 'Character art and illustration'],
+    ...(cs ? [[`/work/${cs.slug}`, 'Client work', `${cs.title} brand illustration`] as L] : []),
     ['/motion', 'Motion', '2D character animation'],
-    ['/character-design', 'Character design', 'Have your character drawn'],
-    ...services.map((x) => [`/${x.slug}`, x.title, x.summary] as [string, string, string]),
   ]
+  const offer: L[] = [['/character-design', 'Character design', 'Have your character drawn'], ...services.map((x) => [`/${x.slug}`, x.title, x.summary] as L)]
+  const links = (ls: L[]) => ls.map(([h, t, sub]) => <a key={h} href={h}><b>{t}</b><span>{sub}</span></a>)
   return (
     <nav className="nav" aria-label="Main">
       <a href="/" className="brand"><img src={src(s.avatar, 96)} alt="" />{s.siteName}</a>
@@ -27,12 +28,16 @@ export default async function Nav() {
             <div className="mega-in">
               <div className="mega-links">
                 <span className="kicker">Portfolio</span>
-                {workLinks.map(([h, t, sub]) => <a key={h} href={h}><b>{t}</b><span>{sub}</span></a>)}
+                {links(portfolio)}
+              </div>
+              <div className="mega-links mega-services">
+                <span className="kicker">Services</span>
+                <div>{links(offer)}</div>
               </div>
               <div className="mega-works">
                 <span className="kicker">Selected pieces</span>
                 <div>
-                  {works.map((w) => (
+                  {works.slice(0, 3).map((w) => (
                     <a key={w.id} href={`/work/${w.slug}`}>
                       <img src={src(w.colour, 300)} alt="" loading="lazy" />
                       <span>{w.title}</span>
