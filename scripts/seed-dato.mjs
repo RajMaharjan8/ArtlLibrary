@@ -5,10 +5,10 @@
 import { buildClient, buildBlockRecord } from '@datocms/cma-client-node'
 import { parse5ToStructuredText } from 'datocms-html-to-structured-text'
 import { parse } from 'parse5'
-import { fileURLToPath } from 'node:url'
 
 const client = buildClient({ apiToken: process.env.DATOCMS_API_TOKEN })
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url))
+// Source images live outside the repo (Vercel size); everything the site shows is served from DatoCMS.
+const PUBLIC = process.env.MEDIA_DIR ?? `${process.env.HOME}/Documents/artworks/portfolio-site-media/`
 
 if ((await client.itemTypes.list()).some((m) => m.api_key === 'post')) {
   console.error('This project already has a "post" model: the seed only runs on an empty project.')

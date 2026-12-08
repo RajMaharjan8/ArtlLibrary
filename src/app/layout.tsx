@@ -18,7 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title, description,
     alternates: { canonical: '/' },
     verification: { google: 'F-mdeSTr9CLJE10I7nfyf6TAvHRtTJKXiKEUX0HOkeo' }, // Google Search Console
-    icons: src(s.avatar, 128),
     openGraph: { type: 'profile', url: '/', siteName: s.siteName, title, description, images: image },
     twitter: { card: 'summary_large_image', title, description, images: image },
   }
