@@ -4,7 +4,7 @@
 
 const img = 'url alt width height'
 const btn = '... on ButtonRecord { label url style newTab }'
-const seo = 'seo { title description image { url } twitterCard noIndex }'
+const seo = '_updatedAt seo { title description image { url } twitterCard noIndex }'
 const page = `${seo} kicker heading lede`
 const recLinks = 'links { __typename ... on WorkRecord { id slug } ... on PostRecord { id slug } ... on CaseStudyRecord { id slug } }'
 // posts and service pages can also link to service pages
@@ -63,7 +63,7 @@ const QUERY = `{
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Img = { url: string; alt?: string | null; width?: number; height?: number } | null
 export type Seo = { title?: string; description?: string; image?: { url: string } | null; twitterCard?: string; noIndex?: boolean } | null
-export type Work = { id: string; title: string; slug: string; story: string; seo: Seo; sketch: Img; linework: Img; colour: Img }
+export type Work = { id: string; title: string; slug: string; story: string; seo: Seo; sketch: Img; linework: Img; colour: Img; _updatedAt?: string }
 export type Post = { id: string; title: string; slug: string; description: string; date: string; cover: Img; seo: Seo; body: any; focusKeyword?: string; _updatedAt?: string }
 export type CaseStudy = Record<string, any> & { id: string; title: string; slug: string; cover: Img; seo: Seo }
 export type Site = Record<string, any> & { works: Work[]; posts: Post[]; caseStudies: CaseStudy[]; services: Service[] }

@@ -149,8 +149,8 @@ await create('landing_page', {
   gallery: [
     await upload('art/gojo-croissant.webp', 'Chibi-style Gojo holding a croissant, cartoon fan art by Weebonomics'),
     await upload('art/apothecary-tears.webp', 'Chibi-style Apothecary Diaries characters hugging in tears, fan art by Weebonomics'),
-    await upload('art/shinchan-signal.webp', 'Cartoon Shinchan characters at a traffic light, fan art by Weebonomics'),
-    await upload('art/ufo-ride.webp', 'Cartoon characters riding a UFO, fan art by Weebonomics'),
+    await upload('art/shinchan-signal.webp', 'Cartoon Ninja Hattori characters at a traffic light, fan art by Weebonomics'),
+    await upload('art/ufo-ride.webp', 'Birdman and Shinchan riding a UFO, fan art by Weebonomics'),
     await upload('art/shinchan-ganmo.webp', 'Cartoon Shinchan character piece, fan art by Weebonomics'),
   ],
   body: await doc(`<p><strong>Custom emotes</strong> and stickers are tiny drawings that have to work at a glance. The ones that work have <strong>one clear expression, a bold silhouette and thick outlines</strong>, which is why playful cartoon and chibi styles suit them so well.</p>
